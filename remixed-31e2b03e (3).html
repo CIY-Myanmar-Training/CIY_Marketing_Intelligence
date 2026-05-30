@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CIY — Marketing Intelligence</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f8f8f7;--surface:#fff;--surface2:#f4f3f0;--surface3:#eceae5;
+  --border:rgba(0,0,0,0.09);--border2:rgba(0,0,0,0.16);
+  --text:#1a1a18;--t2:#5f5e5a;--t3:#9a9893;
+  --accent:#534AB7;--accent-bg:#EEEDFE;--accent-text:#3C3489;
+  --green:#0F6E56;--green-bg:#E1F5EE;
+  --red:#A32D2D;--red-bg:#FCEBEB;
+  --amber:#854F0B;--amber-bg:#FAEEDA;
+  --blue:#185FA5;--blue-bg:#E6F1FB;
+  --r:10px;--r-lg:14px;
+  --font:'Inter',sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;font-size:14px;line-height:1.5}
+
+/* ── LAYOUT ── */
+.shell{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:220px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+
+/* ── SIDEBAR ── */
+.sb-logo{padding:20px 18px 16px;border-bottom:1px solid var(--border)}
+.sb-logo-mark{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:13px;flex-shrink:0}
+.sb-logo-text{margin-top:10px}
+.sb-logo-name{font-size:13px;font-weight:600;color:var(--text);letter-spacing:-.1px}
+.sb-logo-sub{font-size:11px;color:var(--t3);margin-top:1px}
+.sb-section{padding:16px 10px 8px;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);padding-bottom:4px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--t2);font-weight:400;transition:all .12s;margin:1px 8px;border:none;background:none;width:calc(100% - 16px);text-align:left}
+.nav-item i{font-size:16px;flex-shrink:0}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--accent-bg);color:var(--accent-text);font-weight:500}
+.nav-item.active i{color:var(--accent)}
+.sb-bottom{margin-top:auto;padding:12px;border-top:1px solid var(--border)}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#1D9E75;animation:pulse 2.5s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.sb-status{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--t3);padding:6px 10px}
+
+/* ── TOPBAR ── */
+.topbar{height:52px;border-bottom:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:space-between;padding:0 24px;flex-shrink:0;position:sticky;top:0;z-index:50}
+.topbar-title{font-size:14px;font-weight:500;color:var(--text)}
+.topbar-right{display:flex;align-items:center;gap:8px}
+
+/* ── PAGE ── */
+.page{padding:28px 28px;display:none;flex-direction:column;gap:20px}
+.page.active{display:flex}
+.page-header{margin-bottom:4px}
+.page-title{font-size:20px;font-weight:500;color:var(--text);letter-spacing:-.3px}
+.page-sub{font-size:13px;color:var(--t2);margin-top:4px}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+.card-action{font-size:12px;color:var(--accent);cursor:pointer;border:none;background:none;font-family:var(--font);display:flex;align-items:center;gap:4px}
+.card-action:hover{text-decoration:underline}
+
+/* ── STAT CARDS ── */
+.stat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.stat-val{font-size:26px;font-weight:500;letter-spacing:-1px;line-height:1;color:var(--text)}
+.stat-label{font-size:11px;color:var(--t2);margin-top:5px;font-weight:400}
+.stat-sub{font-size:11px;color:var(--t3);margin-top:2px}
+.stat-val.green{color:var(--green)}
+.stat-val.accent{color:var(--accent)}
+.stat-val.blue{color:var(--blue)}
+.stat-val.amber{color:var(--amber)}
+
+/* ── GRID LAYOUTS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;border-radius:8px;font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer;transition:all .12s;border:none;white-space:nowrap;padding:8px 14px}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#3C3489}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed}
+.btn-ghost{background:transparent;color:var(--t2);border:1px solid var(--border2)}
+.btn-ghost:hover{background:var(--surface2);color:var(--text)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-danger{background:var(--red-bg);color:var(--red);border:1px solid rgba(163,45,45,.15)}
+.btn-danger:hover{background:#F7C1C1}
+
+/* ── FORM ELEMENTS ── */
+input,select,textarea{font-family:var(--font);font-size:13px;color:var(--text);background:var(--surface);border:1px solid var(--border2);border-radius:8px;padding:8px 10px;outline:none;transition:border .12s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(83,74,183,.1)}
+textarea{resize:vertical;min-height:60px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--t3)}
+.field-row{display:grid;gap:12px}
+.field-row.cols2{grid-template-columns:1fr 1fr}
+.field-row.cols3{grid-template-columns:1fr 1fr 1fr}
+
+/* ── AI OUTPUT ── */
+.ai-box{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;display:none}
+.ai-box-head{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface)}
+.ai-tag{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:5px}
+.ai-body{padding:16px 18px;font-size:13px;line-height:1.85;color:var(--text);white-space:pre-wrap;max-height:500px;overflow-y:auto}
+.ai-body::-webkit-scrollbar{width:3px}
+.ai-body::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:2px}
+
+/* ── BAR CHART ── */
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.bar-lbl{width:96px;font-size:12px;color:var(--t2);text-align:right;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{flex:1;height:16px;background:var(--surface2);border-radius:4px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:4px;transition:width .5s ease}
+.bar-val{font-size:10px;position:absolute;right:5px;top:50%;transform:translateY(-50%);color:var(--t2);font-weight:500}
+.bar-count{font-size:11px;color:var(--t3);width:52px;text-align:right;flex-shrink:0}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:500;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.badge-green{background:var(--green-bg);color:var(--green)}
+.badge-red{background:var(--red-bg);color:var(--red)}
+.badge-amber{background:var(--amber-bg);color:var(--amber)}
+.badge-blue{background:var(--blue-bg);color:var(--blue)}
+.badge-accent{background:var(--accent-bg);color:var(--accent-text)}
+.badge-gray{background:var(--surface2);color:var(--t2);border:1px solid var(--border)}
+
+/* ── PHRASE TAGS ── */
+.phrase-grid{display:flex;flex-wrap:wrap;gap:7px}
+.phrase-tag{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border2);border-radius:7px;padding:5px 10px;font-size:12px;cursor:pointer;transition:all .15s;user-select:none}
+.phrase-tag:hover{border-color:var(--accent);background:var(--accent-bg);color:var(--accent-text)}
+.phrase-tag.copied{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.phrase-count{font-size:10px;background:var(--surface2);color:var(--t3);padding:1px 5px;border-radius:4px}
+
+/* ── SIGNAL TABLE ── */
+.sig-table{width:100%;border-collapse:collapse}
+.sig-table th{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--t3);padding:7px 10px;border-bottom:1px solid var(--border);text-align:left}
+.sig-table td{padding:9px 10px;border-bottom:1px solid rgba(0,0,0,.04);font-size:12px;vertical-align:middle}
+.sig-table tr:last-child td{border-bottom:none}
+.sig-table tr:hover td{background:var(--surface2)}
+.meter{display:flex;align-items:center;gap:7px}
+.meter-bar{flex:1;height:5px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.meter-fill{height:100%;border-radius:3px}
+
+/* ── SEGMENT CARDS ── */
+.seg-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px;cursor:default;transition:border .15s}
+.seg-card:hover{border-color:var(--border2)}
+.seg-name{font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px}
+.seg-meta{font-size:11px;color:var(--t3);margin-bottom:11px}
+.seg-phrases{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.seg-phrase{font-size:12px;color:var(--t2);padding:4px 9px;background:var(--surface2);border-radius:6px;font-style:italic}
+.seg-hook{font-size:12px;color:var(--accent-text);border-top:1px solid var(--border);padding-top:10px;line-height:1.5}
+
+/* ── LEADS TABLE ── */
+.leads-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.search-wrap{position:relative;flex:1;min-width:200px}
+.search-wrap i{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--t3);font-size:15px;pointer-events:none}
+.search-wrap input{padding-left:30px}
+.table-wrap{overflow-x:auto;border-radius:var(--r-lg);border:1px solid var(--border);background:var(--surface)}
+table.leads{width:100%;border-collapse:collapse;min-width:960px}
+table.leads th{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--t3);padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;background:var(--surface2);white-space:nowrap}
+table.leads td{padding:9px 12px;border-bottom:1px solid rgba(0,0,0,.04);font-size:12px;vertical-align:middle;color:var(--text)}
+table.leads tr:last-child td{border-bottom:none}
+table.leads tr:hover td{background:var(--surface2)}
+.td-name{font-weight:500}
+.td-notes{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--t2)}
+.td-action{display:flex;gap:5px}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.hidden{display:none}
+.modal{background:var(--surface);border-radius:var(--r-lg);width:100%;max-width:640px;max-height:90vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.12)}
+.modal-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:2}
+.modal-title{font-size:15px;font-weight:500;color:var(--text)}
+.modal-body{padding:22px}
+.modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:flex-end;gap:8px;background:var(--surface)}
+
+/* ── TOAST ── */
+.toast-wrap{position:fixed;bottom:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.toast{background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:10px 14px;font-size:12px;display:flex;align-items:center;gap:7px;animation:slideup .2s ease;box-shadow:0 4px 16px rgba(0,0,0,.1)}
+.toast.ok{border-color:rgba(15,110,86,.25);color:var(--green);background:var(--green-bg)}
+@keyframes slideup{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* ── MISC ── */
+.spinner{width:16px;height:16px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .65s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.typing-cursor::after{content:'▌';animation:blink .6s infinite;margin-left:1px}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.empty-state{text-align:center;padding:40px 20px;color:var(--t3);font-size:13px}
+.empty-state i{font-size:32px;display:block;margin-bottom:8px;opacity:.4}
+.divider{height:1px;background:var(--border);margin:4px 0}
+.pagination{display:flex;align-items:center;gap:6px;padding:12px 16px;border-top:1px solid var(--border);font-size:12px;color:var(--t2)}
+.page-count{margin-left:auto}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="sb-logo-mark">CIY</div>
+      <div>
+        <div class="sb-logo-name">CIY Club</div>
+        <div class="sb-logo-sub">Marketing Intelligence</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sb-section">Analytics</div>
+  <button class="nav-item active" onclick="goTo('voice')" id="nb-voice"><i class="ti ti-message-circle-2" aria-hidden="true"></i>Voice of parent</button>
+  <button class="nav-item" onclick="goTo('working')" id="nb-working"><i class="ti ti-chart-bar" aria-hidden="true"></i>What's working</button>
+  <button class="nav-item" onclick="goTo('segments')" id="nb-segments"><i class="ti ti-users-group" aria-hidden="true"></i>Segments</button>
+  <button class="nav-item" onclick="goTo('report')" id="nb-report"><i class="ti ti-file-description" aria-hidden="true"></i>Weekly report</button>
+
+  <div class="divider" style="margin:8px 12px"></div>
+  <div class="sb-section">Data</div>
+  <button class="nav-item" onclick="goTo('leads')" id="nb-leads"><i class="ti ti-database" aria-hidden="true"></i>Leads</button>
+
+  <div class="sb-bottom">
+    <div class="sb-status"><span class="status-dot" id="dot"></span><span id="status-txt">Loading…</span></div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <span class="topbar-title" id="topbar-title">Voice of parent</span>
+  <div class="topbar-right" id="topbar-actions"></div>
+</div>
+
+<!-- ════════════════════════════
+     PAGE: VOICE OF PARENT
+════════════════════════════ -->
+<div class="page active" id="p-voice">
+  <div class="page-header">
+    <div class="page-title">Voice of parent</div>
+    <div class="page-sub">Phrases extracted from <strong id="vop-count">—</strong> lead notes. Click any tag to copy for ads.</div>
+  </div>
+
+  <div class="card" style="padding:14px 18px">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="field" style="min-width:140px;margin:0">
+          <select id="vop-period" onchange="refreshPhrases()" style="font-size:12px">
+            <option value="all">All time</option>
+            <option value="thisweek">This week</option>
+            <option value="lastweek">Last week</option>
+            <option value="thismonth">This month</option>
+            <option value="May">May</option>
+            <option value="Apr">April</option>
+            <option value="Mar">March</option>
+            <option value="Feb">February</option>
+            <option value="Jan">January</option>
+          </select>
+        </div>
+        <div style="font-size:12px;color:var(--t3)" id="vop-period-label"></div>
+      </div>
+      <button class="btn btn-primary btn-sm" id="extract-btn" onclick="aiExtractPhrases()"><i class="ti ti-sparkles"></i>Extract trending phrases with AI</button>
+    </div>
+  </div>
+
+  <div class="stat-grid" id="kpi-strip">
+    <div class="stat"><div class="stat-val accent" id="k-total">—</div><div class="stat-label">Total leads</div></div>
+    <div class="stat"><div class="stat-val green" id="k-conv">—</div><div class="stat-label">Enrolled</div><div class="stat-sub" id="k-conv-pct">—% conv. rate</div></div>
+    <div class="stat"><div class="stat-val blue" id="k-sources">—</div><div class="stat-label">Lead sources</div><div class="stat-sub" id="k-top-src"></div></div>
+    <div class="stat"><div class="stat-val amber" id="k-objections">—</div><div class="stat-label">Price objections</div></div>
+    <div class="stat"><div class="stat-val" id="k-referrals">—</div><div class="stat-label">Referral leads</div></div>
+  </div>
+
+  <div id="ai-phrases-section" style="display:none">
+    <div class="card">
+      <div class="card-header">
+        <div class="ai-tag" style="font-size:11px"><i class="ti ti-sparkles" style="font-size:13px"></i><span id="ai-phrases-period-label">AI-extracted phrases</span></div>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('ai-phrases-section').style.display='none';document.getElementById('static-phrases-section').style.display='block'"><i class="ti ti-x"></i>Close</button>
+      </div>
+      <div id="ai-phrases-body" style="font-size:13px;line-height:1.85;color:var(--text);white-space:pre-wrap;min-height:60px"></div>
+    </div>
+  </div>
+
+  <div id="static-phrases-section">
+  <div class="g2">
+    <div class="card">
+      <div class="card-header"><span class="card-title">Aspirations</span><span style="font-size:11px;color:var(--t3)">what parents hope for</span></div>
+      <div class="phrase-grid" id="phrases-aspiration"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Interests</span><span style="font-size:11px;color:var(--t3)">what kids want</span></div>
+      <div class="phrase-grid" id="phrases-interest"></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-header"><span class="card-title">Objections</span><span style="font-size:11px;color:var(--t3)">what slows them down</span></div>
+      <div class="phrase-grid" id="phrases-objection"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Timing signals</span><span style="font-size:11px;color:var(--t3)">when they want to join</span></div>
+      <div class="phrase-grid" id="phrases-timing"></div>
+    </div>
+  </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="card-title">Generate ad copy</span></div>
+    <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+      <div class="field" style="flex:1;min-width:160px"><label>Platform</label>
+        <select id="vop-platform">
+          <option value="facebook">Facebook Post / Ad</option>
+          <option value="viber">Viber Broadcast</option>
+          <option value="tiktok">TikTok / Reels script</option>
+          <option value="dm">Parent DM reply</option>
+        </select>
+      </div>
+      <div class="field" style="flex:1;min-width:160px"><label>Angle / theme</label>
+        <select id="vop-theme">
+          <option value="aspiration">Aspiration — future & career</option>
+          <option value="gamecreation">Game creation interest</option>
+          <option value="summer">Summer class</option>
+          <option value="ai">AI for the future</option>
+          <option value="phonetoomuch">Phone / screen time</option>
+          <option value="price">Handle price objection</option>
+          <option value="referral">Referral / word of mouth</option>
+        </select>
+      </div>
+      <div class="field" style="justify-content:flex-end"><label>&nbsp;</label>
+        <button class="btn btn-primary" id="vop-btn" onclick="generateAdCopy()"><i class="ti ti-sparkles"></i>Generate</button>
+      </div>
+    </div>
+    <div class="ai-box" id="vop-result">
+      <div class="ai-box-head">
+        <div class="ai-tag"><i class="ti ti-sparkles" style="font-size:13px"></i><span id="vop-tag">AD COPY</span></div>
+        <button class="btn btn-ghost btn-sm" onclick="copyBox('vop-content')"><i class="ti ti-copy"></i>Copy</button>
+      </div>
+      <div class="ai-body" id="vop-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════
+     PAGE: WHAT'S WORKING
+════════════════════════════ -->
+<div class="page" id="p-working">
+  <div class="page-header">
+    <div class="page-title">What's working</div>
+    <div class="page-sub">Which channels, campuses and messages convert best. Conversion = Enrolled ÷ Total leads.</div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-header"><span class="card-title">Conversion by source</span></div>
+      <div id="chart-source"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Conversion by campus</span></div>
+      <div id="chart-campus"></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-header"><span class="card-title">Lead volume by month</span></div>
+      <div id="chart-month"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Leads by sale owner</span></div>
+      <div id="chart-owner"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Keyword signal strength</span>
+      <span style="font-size:11px;color:var(--t3)">Keywords in notes → conversion rate</span>
+    </div>
+    <table class="sig-table" id="signal-table">
+      <thead><tr><th>Keyword in notes</th><th>Leads</th><th>Enrolled</th><th>Conv. rate</th><th style="width:140px">Signal</th></tr></thead>
+      <tbody id="signal-tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="card-title">AI — Conversion analysis</span></div>
+    <button class="btn btn-primary" id="ww-btn" onclick="runWhatWorksAI()"><i class="ti ti-sparkles"></i>Analyze patterns</button>
+    <div class="ai-box" id="ww-result" style="margin-top:14px">
+      <div class="ai-box-head">
+        <div class="ai-tag"><i class="ti ti-sparkles" style="font-size:13px"></i>ANALYSIS</div>
+        <button class="btn btn-ghost btn-sm" onclick="copyBox('ww-content')"><i class="ti ti-copy"></i>Copy</button>
+      </div>
+      <div class="ai-body" id="ww-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════
+     PAGE: SEGMENTS
+════════════════════════════ -->
+<div class="page" id="p-segments">
+  <div class="page-header">
+    <div class="page-title">Parent segments</div>
+    <div class="page-sub">Who your parents are and what to say to each group — built from actual language patterns.</div>
+  </div>
+  <div class="g3" id="seg-grid"></div>
+
+  <div class="card">
+    <div class="card-header"><span class="card-title">Write a targeted message</span></div>
+    <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+      <div class="field" style="flex:1"><label>Segment</label>
+        <select id="seg-select">
+          <option value="aspirational">The aspirational parent</option>
+          <option value="screen">The screen-time parent</option>
+          <option value="summer">The summer seeker</option>
+          <option value="price">The price-cautious parent</option>
+          <option value="technical">The technical / game-creation kid</option>
+          <option value="referral">The referred parent</option>
+        </select>
+      </div>
+      <div class="field" style="flex:1"><label>Channel</label>
+        <select id="seg-channel">
+          <option value="facebook">Facebook Ad</option>
+          <option value="viber">Viber message</option>
+          <option value="story">Instagram Story</option>
+          <option value="dm">First DM reply</option>
+          <option value="whatsapp">WhatsApp broadcast</option>
+        </select>
+      </div>
+      <div class="field" style="justify-content:flex-end"><label>&nbsp;</label>
+        <button class="btn btn-primary" id="seg-btn" onclick="runSegmentMsg()"><i class="ti ti-sparkles"></i>Write message</button>
+      </div>
+    </div>
+    <div class="ai-box" id="seg-result">
+      <div class="ai-box-head">
+        <div class="ai-tag"><i class="ti ti-sparkles" style="font-size:13px"></i><span id="seg-tag">MESSAGE</span></div>
+        <button class="btn btn-ghost btn-sm" onclick="copyBox('seg-content')"><i class="ti ti-copy"></i>Copy</button>
+      </div>
+      <div class="ai-body" id="seg-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════
+     PAGE: WEEKLY REPORT
+════════════════════════════ -->
+<div class="page" id="p-report">
+  <div class="page-header">
+    <div class="page-title">Weekly report</div>
+    <div class="page-sub">AI-generated briefing for your marketing team — one click, ready to share.</div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+      <div class="field" style="flex:1;min-width:140px"><label>Period</label>
+        <select id="rpt-month">
+          <option value="all">All months (Jan–May)</option>
+          <option value="Jan">January</option>
+          <option value="Feb">February</option>
+          <option value="Mar">March</option>
+          <option value="Apr">April</option>
+          <option value="May">May</option>
+        </select>
+      </div>
+      <div class="field" style="flex:2;min-width:200px"><label>Report type</label>
+        <select id="rpt-type">
+          <option value="full">Full weekly brief</option>
+          <option value="trends">Trend analysis</option>
+          <option value="objections">Objection report + scripts</option>
+          <option value="opportunities">Opportunities & next actions</option>
+          <option value="messaging">Messaging recommendations</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" id="rpt-btn" onclick="runReport()"><i class="ti ti-sparkles"></i>Generate report</button>
+      <button class="btn btn-ghost" onclick="copyBox('rpt-content')"><i class="ti ti-copy"></i>Copy</button>
+    </div>
+  </div>
+
+  <div class="ai-box" id="rpt-box" style="display:none">
+    <div class="ai-box-head">
+      <div class="ai-tag"><i class="ti ti-sparkles" style="font-size:13px"></i><span id="rpt-label">REPORT</span></div>
+      <span style="font-size:11px;color:var(--t3)" id="rpt-time"></span>
+    </div>
+    <div class="ai-body" id="rpt-content"></div>
+  </div>
+
+  <div class="g3">
+    <div class="card"><div class="card-header"><span class="card-title">Leads per month</span></div><div id="snap-month"></div></div>
+    <div class="card"><div class="card-header"><span class="card-title">Top campuses</span></div><div id="snap-campus"></div></div>
+    <div class="card"><div class="card-header"><span class="card-title">Enrollments by source</span></div><div id="snap-source"></div></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════
+     PAGE: LEADS
+════════════════════════════ -->
+<div class="page" id="p-leads">
+  <div class="page-header">
+    <div class="page-title">Leads</div>
+    <div class="page-sub">All leads — add, edit, and manage your pipeline. All changes are saved automatically.</div>
+  </div>
+
+  <div class="card" style="gap:0;padding:0;overflow:hidden">
+    <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <div class="search-wrap" style="flex:1;min-width:180px">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input type="text" id="lead-search" placeholder="Search name, campus, notes…" oninput="renderLeads()">
+      </div>
+      <select id="lead-filter-status" onchange="renderLeads()" style="width:auto">
+        <option value="">All statuses</option>
+        <option value="Enroll">Enrolled</option>
+        <option value="Active">Active</option>
+        <option value="Can't Contact">Can't contact</option>
+        <option value="Underage">Underage</option>
+      </select>
+      <select id="lead-filter-month" onchange="renderLeads()" style="width:auto">
+        <option value="">All months</option>
+        <option>Jan</option><option>Feb</option><option>Mar</option><option>Apr</option><option>May</option>
+      </select>
+      <select id="lead-filter-campus" onchange="renderLeads()" style="width:auto" id="campus-filter"></select>
+      <button class="btn btn-primary btn-sm" onclick="openAddModal()"><i class="ti ti-plus"></i>Add lead</button>
+    </div>
+    <div class="table-wrap" style="border:none;border-radius:0">
+      <table class="leads">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Contact name</th>
+            <th>Status</th>
+            <th>Month</th>
+            <th>Source</th>
+            <th>Campus</th>
+            <th>Sale owner</th>
+            <th>Age</th>
+            <th>Notes</th>
+            <th style="width:80px"></th>
+          </tr>
+        </thead>
+        <tbody id="leads-tbody"></tbody>
+      </table>
+    </div>
+    <div class="pagination" id="leads-pagination"></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- ══ ADD / EDIT MODAL ══ -->
+<div class="modal-overlay hidden" id="modal-overlay" onclick="closeModal(event)">
+<div class="modal" id="modal-box">
+  <div class="modal-head">
+    <span class="modal-title" id="modal-title">Add lead</span>
+    <button class="btn btn-ghost btn-sm" onclick="closeModalDirect()"><i class="ti ti-x"></i></button>
+  </div>
+  <div class="modal-body">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="field-row cols2">
+        <div class="field"><label>Contact name *</label><input id="f-name" placeholder="e.g. Hsu Mon" required></div>
+        <div class="field"><label>Phone</label><input id="f-phone" placeholder="09xxxxxxx"></div>
+      </div>
+      <div class="field-row cols3">
+        <div class="field"><label>Month</label>
+          <select id="f-month"><option value="">—</option><option>Jan</option><option>Feb</option><option>Mar</option><option>Apr</option><option>May</option></select>
+        </div>
+        <div class="field"><label>Age</label><input id="f-age" placeholder="e.g. 12" type="number" min="4" max="18"></div>
+        <div class="field"><label>Status</label>
+          <select id="f-status">
+            <option value="Active">Active</option>
+            <option value="Enroll">Enrolled</option>
+            <option value="Can't Contact">Can't contact</option>
+            <option value="Underage">Underage</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row cols2">
+        <div class="field"><label>Source</label>
+          <select id="f-source">
+            <option value="">—</option>
+            <option>Page Messenger</option><option>Walk-In</option><option>Incoming Calls</option>
+            <option>Outgoing Calls</option><option>Referral</option><option>Instagram</option><option>TikTok</option>
+          </select>
+        </div>
+        <div class="field"><label>Campus</label>
+          <select id="f-campus">
+            <option value="">—</option>
+            <option>YGN-TC 1</option><option>YGN-TC 2</option><option>YGN-SMK</option><option>YGN-ND</option>
+            <option>MDY</option><option>NPW</option><option>TGG</option><option>TGI</option>
+            <option>MLM</option><option>STC</option><option>PSD</option><option>Online</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row cols3">
+        <div class="field"><label>Added by</label><input id="f-addedby" placeholder="Staff name"></div>
+        <div class="field"><label>Sale owner</label><input id="f-saleowner" placeholder="Staff name"></div>
+        <div class="field"><label>Potential</label>
+          <select id="f-potential"><option value="">—</option><option>A</option><option>B</option><option>C</option></select>
+        </div>
+      </div>
+      <div class="field"><label>Notes</label><textarea id="f-notes" placeholder="Parent's words, kid info, interests, objections…" rows="3"></textarea></div>
+      <div class="field-row cols2">
+        <div class="field"><label>Follow-up 1</label><input id="f-fu1" placeholder="Follow-up note"></div>
+        <div class="field"><label>Follow-up 2</label><input id="f-fu2" placeholder="Follow-up note"></div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-ghost" onclick="closeModalDirect()">Cancel</button>
+    <button class="btn btn-primary" id="modal-save-btn" onclick="saveLead()"><i class="ti ti-check"></i>Save lead</button>
+  </div>
+</div>
+</div>
+
+<!-- VIEW LEAD MODAL -->
+<div class="modal-overlay hidden" id="view-overlay" onclick="closeViewModal(event)">
+<div class="modal" id="view-box">
+  <div class="modal-head">
+    <span class="modal-title" id="view-title">Lead detail</span>
+    <button class="btn btn-ghost btn-sm" onclick="closeViewDirect()"><i class="ti ti-x"></i></button>
+  </div>
+  <div class="modal-body" id="view-body"></div>
+  <div class="modal-footer">
+    <button class="btn btn-danger btn-sm" id="view-delete-btn"><i class="ti ti-trash"></i>Delete</button>
+    <div style="flex:1"></div>
+    <button class="btn btn-ghost" onclick="closeViewDirect()">Close</button>
+    <button class="btn btn-primary btn-sm" id="view-edit-btn"><i class="ti ti-edit"></i>Edit</button>
+  </div>
+</div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+let DB = [];
+let editingId = null;
+let viewingId = null;
+let leadsPage = 1;
+const PER_PAGE = 20;
+const DB_KEY = 'ciy_crm_leads';
+
+async function dbLoad(){
+  try{
+    const r = await window.storage.get(DB_KEY);
+    if(r) DB = JSON.parse(r.value);
+    else { DB = seed(); await dbSave(); }
+    document.getElementById('dot').style.background='#1D9E75';
+    document.getElementById('status-txt').textContent = DB.length+' leads loaded';
+  } catch(e){
+    DB = seed();
+    document.getElementById('dot').style.background='#EF9F27';
+    document.getElementById('status-txt').textContent = 'Demo mode';
+  }
+  init();
+}
+
+async function dbSave(){
+  try{ await window.storage.set(DB_KEY, JSON.stringify(DB)); } catch(e){}
+}
+
+// ── NAVIGATION ──
+const PAGES = {
+  voice:{el:'p-voice',nb:'nb-voice',title:'Voice of parent'},
+  working:{el:'p-working',nb:'nb-working',title:"What's working"},
+  segments:{el:'p-segments',nb:'nb-segments',title:'Segments'},
+  report:{el:'p-report',nb:'nb-report',title:'Weekly report'},
+  leads:{el:'p-leads',nb:'nb-leads',title:'Leads'}
+};
+function goTo(tab){
+  Object.entries(PAGES).forEach(([k,v])=>{
+    document.getElementById(v.el).classList.toggle('active',k===tab);
+    document.getElementById(v.nb).classList.toggle('active',k===tab);
+  });
+  document.getElementById('topbar-title').textContent = PAGES[tab].title;
+  const acts = document.getElementById('topbar-actions');
+  acts.innerHTML = tab==='leads' ? `<button class="btn btn-primary btn-sm" onclick="openAddModal()"><i class="ti ti-plus"></i>Add lead</button>` : '';
+}
+
+// ── INIT ──
+function init(){
+  buildVoiceOfParent();
+  buildWhatWorking();
+  buildSegments();
+  buildSnapshot();
+  buildCampusFilter();
+  renderLeads();
+}
+
+// ════════════ PHRASE PATTERNS ════════════
+const PHRASE_PATTERNS = {
+  aspiration:[
+    {re:/(AI for the future|ai future|future ready|prepare for future|future skill)/i,label:'AI for the future'},
+    {re:/(want something beneficial|beneficial activity|productive|useful skill)/i,label:'Want something beneficial'},
+    {re:/(career in tech|career path|future career|coding career)/i,label:'Coding as a career path'},
+    {re:/(be a creator|create not consume|create games|build something)/i,label:'Create, not just consume'},
+    {re:/(python|web design|game design|programming language)/i,label:'Interested in Python / web design'},
+    {re:/(problem.solving|logical thinking|critical thinking)/i,label:'Develop problem-solving'},
+    {re:/(STEM|technology skills|digital literacy|tech skills)/i,label:'STEM / tech skills'},
+  ],
+  interest:[
+    {re:/(game creation|game design|game making|interested in game)/i,label:'Wants to create games'},
+    {re:/(robotic|wro|robomission|lego robot)/i,label:'Robotics / WRO competitions'},
+    {re:/(AI|artificial intelligence|ai class|ai bootcamp)/i,label:'AI & machine learning'},
+    {re:/(python|javascript|web|app|mobile app)/i,label:'Python / web development'},
+    {re:/(scratch|block coding|basic coding|beginner)/i,label:'Starting from scratch'},
+    {re:/(level test|placement test|level up)/i,label:'Wants a level test first'},
+    {re:/(already learn|already learnt|been coding)/i,label:'Already has coding basics'},
+    {re:/(ICT at sch|learn coding in school)/i,label:'Extends school ICT class'},
+  ],
+  objection:[
+    {re:/(price concern|price pl|too expensive|installment)/i,label:'Price is a concern'},
+    {re:/(schedule tight|exam|can.t fix|time not ok|busy)/i,label:'Schedule too tight'},
+    {re:/(discuss.*husband|discuss.*wife|need to discuss)/i,label:'"Need to discuss with husband"'},
+    {re:/(watches.*phone|watches.*youtube|phone too much|screen time)/i,label:'Kid watches phone too much'},
+    {re:/(underage|too young|only [456] year)/i,label:'Child is underage'},
+    {re:/(far from campus|distance|far away)/i,label:'Campus too far'},
+    {re:/(logiscool|titan|competitor)/i,label:'Comparing with competitors'},
+  ],
+  timing:[
+    {re:/(summer|holiday class|school holiday|june|july)/i,label:'Looking for summer class'},
+    {re:/(will join next week|will enroll next)/i,label:'"Will join next week"'},
+    {re:/(trial|CEC|try first)/i,label:'Wants to try CEC first'},
+    {re:/(after exam|exam finish)/i,label:'After exam season'},
+    {re:/(this (sat|sun|saturday|sunday)|this weekend)/i,label:'Ready this weekend'},
+    {re:/(regular class|long.term|want to go long term)/i,label:'Wants regular (not summer)'},
+  ]
+};
+
+function extractPhrases(leads){
+  leads = leads || DB;
+  const counts={};
+  Object.entries(PHRASE_PATTERNS).forEach(([cat,patterns])=>{
+    patterns.forEach(p=>{counts[p.label]={cat,count:0,label:p.label};});
+  });
+  leads.forEach(l=>{
+    const note=(l.notes||'')+' '+(l.followUp1||'')+' '+(l.followUp2||'');
+    Object.entries(PHRASE_PATTERNS).forEach(([cat,patterns])=>{
+      patterns.forEach(p=>{if(p.re.test(note))counts[p.label].count++;});
+    });
+  });
+  return Object.values(counts).filter(c=>c.count>0).sort((a,b)=>b.count-a.count);
+}
+
+// ════════════ PERIOD FILTER ════════════
+function getPeriodLeads(){
+  const period = document.getElementById('vop-period')?.value || 'all';
+  const now = new Date();
+  if(period === 'all') return DB;
+  if(period === 'thisweek'){
+    const start = new Date(now); start.setDate(now.getDate() - now.getDay());
+    start.setHours(0,0,0,0);
+    return DB.filter(l => l.date && new Date(l.date) >= start);
+  }
+  if(period === 'lastweek'){
+    const end = new Date(now); end.setDate(now.getDate() - now.getDay());
+    end.setHours(0,0,0,0);
+    const start = new Date(end); start.setDate(end.getDate() - 7);
+    return DB.filter(l => l.date && new Date(l.date) >= start && new Date(l.date) < end);
+  }
+  if(period === 'thismonth'){
+    const m = now.getMonth(), y = now.getFullYear();
+    return DB.filter(l => { const d = new Date(l.date); return d.getMonth()===m && d.getFullYear()===y; });
+  }
+  return DB.filter(l => l.month === period);
+}
+
+function refreshPhrases(){
+  buildVoiceOfParent();
+}
+
+async function aiExtractPhrases(){
+  const leads = getPeriodLeads();
+  const periodLabel = document.getElementById('vop-period').options[document.getElementById('vop-period').selectedIndex].text;
+  const btn = document.getElementById('extract-btn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Analyzing…';
+
+  document.getElementById('ai-phrases-section').style.display = 'block';
+  document.getElementById('static-phrases-section').style.display = 'none';
+  document.getElementById('ai-phrases-period-label').textContent = 'AI-extracted phrases — ' + periodLabel + ' (' + leads.length + ' leads)';
+  const body = document.getElementById('ai-phrases-body');
+  body.innerHTML = '<span class="typing-cursor"></span>';
+
+  const notes = leads.filter(l => l.notes).map(l => l.notes).join('\n');
+  if(!notes.trim()){ body.textContent = 'No notes found for this period.'; btn.disabled=false; btn.innerHTML='<i class="ti ti-sparkles"></i>Extract trending phrases with AI'; return; }
+
+  const prompt = `You are a marketing analyst for CIY Club, a kids coding school in Myanmar.
+
+Read these parent notes from the CRM (${periodLabel}, ${leads.length} leads):
+---
+${notes.substring(0, 4000)}
+---
+
+Extract the ACTUAL trending phrases and themes from these notes. Do NOT use pre-defined categories — discover what is genuinely appearing frequently.
+
+Format your response as:
+
+🔥 TRENDING THIS PERIOD
+List the top 5–8 most frequent themes/phrases you actually see, with a count estimate and a 1-line insight for each.
+
+💬 EXACT PARENT PHRASES TO USE IN ADS
+List 6–10 verbatim or near-verbatim phrases from these notes that would make powerful ad copy (in quotes).
+
+⚠️ NEW SIGNALS (things that weren't showing before)
+List any emerging topics or concerns you notice that a marketer should pay attention to.
+
+Be specific and grounded in the actual notes — no generic advice.`;
+
+  try{
+    const r = await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:900,messages:[{role:'user',content:prompt}]})});
+    const d = await r.json();
+    body.textContent = d.content?.find(b=>b.type==='text')?.text || 'No response.';
+  } catch(e){ body.textContent = 'Error: '+e.message; }
+  btn.disabled=false; btn.innerHTML='<i class="ti ti-sparkles"></i>Extract trending phrases with AI';
+}
+
+// ════════════ TAB 1 ════════════
+function buildVoiceOfParent(){
+  const periodLeads = getPeriodLeads();
+  const periodLabel = document.getElementById('vop-period')?.options[document.getElementById('vop-period')?.selectedIndex]?.text || 'All time';
+  document.getElementById('vop-period-label').textContent = periodLeads.length + ' leads in period';
+  const phrases=extractPhrases(periodLeads);
+  const total=periodLeads.length;
+  const enrolled=periodLeads.filter(l=>l.status==='Enroll').length;
+  const sources=new Set(periodLeads.map(l=>l.source).filter(Boolean)).size;
+  const topSrc=(()=>{const m={};periodLeads.forEach(l=>{if(l.source)m[l.source]=(m[l.source]||0)+1;});return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]?.[0]||'—';})();
+  const price=periodLeads.filter(l=>/(price concern|too expensive|installment)/i.test(l.notes||'')).length;
+  const referrals=periodLeads.filter(l=>/(referral|old coder)/i.test(l.notes||'')).length;
+
+  document.getElementById('vop-count').textContent=total;
+  document.getElementById('k-total').textContent=total;
+  document.getElementById('k-conv').textContent=enrolled;
+  document.getElementById('k-conv-pct').textContent=(total?Math.round(enrolled/total*100):0)+'% conv. rate';
+  document.getElementById('k-sources').textContent=sources;
+  document.getElementById('k-top-src').textContent='Top: '+topSrc;
+  document.getElementById('k-objections').textContent=price;
+  document.getElementById('k-referrals').textContent=referrals;
+
+  ['aspiration','interest','objection','timing'].forEach(cat=>{
+    const el=document.getElementById('phrases-'+cat);
+    const cp=phrases.filter(p=>p.cat===cat);
+    if(!cp.length){el.innerHTML='<span class="empty-state" style="padding:12px">No data yet</span>';return;}
+    el.innerHTML=cp.map(p=>`<div class="phrase-tag" onclick="copyPhrase(this,'${p.label.replace(/'/g,"&#39;")}')"><span>${p.label}</span><span class="phrase-count">${p.count}</span></div>`).join('');
+  });
+}
+
+function copyPhrase(el,text){
+  navigator.clipboard.writeText(text).then(()=>{
+    el.classList.add('copied');
+    setTimeout(()=>el.classList.remove('copied'),1500);
+    toast('Copied: "'+text+'"');
+  });
+}
+
+async function generateAdCopy(){
+  const platform=document.getElementById('vop-platform').value;
+  const theme=document.getElementById('vop-theme').value;
+  const btn=document.getElementById('vop-btn');
+  const box=document.getElementById('vop-result');
+  const content=document.getElementById('vop-content');
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Generating…';
+  box.style.display='block'; content.innerHTML='<span class="typing-cursor"></span>';
+  document.getElementById('vop-tag').textContent=platform.toUpperCase()+' COPY';
+
+  const themeMap={
+    aspiration:"aspirational — coding as a skill for their child's future",
+    gamecreation:"kids who love games and want to CREATE them, not just play them",
+    summer:"summer holiday classes — productive use of school break",
+    ai:"AI is the future — parents want their child to understand it early",
+    phonetoomuch:"parents worried their kid watches phone/YouTube/TikTok too much",
+    price:"handle the price objection — reframe cost as investment",
+    referral:"a friend's kid already codes here — social proof and FOMO"
+  };
+  const platMap={
+    facebook:"Facebook post + ad (caption, hook, CTA, 3 hashtags)",
+    viber:"Viber broadcast message (warm, direct, under 100 words)",
+    tiktok:"TikTok/Reels video script with hook, body, CTA (spoken words)",
+    dm:"First DM reply to a parent inquiry (warm, builds trust, ends with a question)"
+  };
+  const phrases=extractPhrases().slice(0,8).map(p=>p.label);
+  const prompt=`You are a top copywriter for CIY Club (Code It Yourself), a kids coding school in Myanmar.
+
+REAL PHRASES FROM PARENT NOTES:
+${phrases.map(p=>`"${p}"`).join(', ')}
+
+PLATFORM: ${platMap[platform]}
+THEME: ${themeMap[theme]}
+TONE: Warm, empowering, human. Not salesy. Myanmar parents.
+
+Write complete, ready-to-post content. Open with a scroll-stopper. Use real parent language naturally. Clear CTA.`;
+
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:800,messages:[{role:'user',content:prompt}]})});
+    const d=await r.json();
+    content.textContent=d.content?.find(b=>b.type==='text')?.text||'No response.';
+  } catch(e){content.textContent='Error: '+e.message;}
+  btn.disabled=false; btn.innerHTML='<i class="ti ti-sparkles"></i>Generate';
+}
+
+// ════════════ TAB 2 ════════════
+function buildWhatWorking(){
+  buildConvChart('chart-source','source');
+  buildConvChart('chart-campus','campus');
+  buildVolumeChart('chart-month');
+  buildConvChart('chart-owner','saleOwner');
+  buildSignalTable();
+}
+
+function buildConvChart(id,field){
+  const counts={},enrolls={};
+  DB.forEach(l=>{
+    const v=l[field];if(!v)return;
+    counts[v]=(counts[v]||0)+1;
+    if(l.status==='Enroll')enrolls[v]=(enrolls[v]||0)+1;
+  });
+  const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  const maxC=sorted[0]?.[1]||1;
+  document.getElementById(id).innerHTML=sorted.map(([k,c])=>{
+    const e=enrolls[k]||0;
+    const pct=Math.round(e/c*100);
+    const col=pct>=30?'#1D9E75':pct>=15?'#EF9F27':'#E24B4A';
+    return`<div class="bar-row">
+      <div class="bar-lbl" title="${k}">${k}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(c/maxC*100)}%;background:${col}"><span class="bar-val">${pct}%</span></div></div>
+      <div class="bar-count">${c} leads</div>
+    </div>`;
+  }).join('');
+}
+
+function buildVolumeChart(id){
+  const months=['Jan','Feb','Mar','Apr','May'];
+  const c={},e={};
+  DB.forEach(l=>{if(l.month){c[l.month]=(c[l.month]||0)+1;if(l.status==='Enroll')e[l.month]=(e[l.month]||0)+1;}});
+  const max=Math.max(...months.map(m=>c[m]||0),1);
+  document.getElementById(id).innerHTML=months.map(m=>`
+    <div class="bar-row">
+      <div class="bar-lbl">${m}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round((c[m]||0)/max*100)}%;background:#534AB7"><span class="bar-val">${c[m]||0}</span></div></div>
+      <div class="bar-count">${e[m]||0} enrolled</div>
+    </div>`).join('');
+}
+
+function buildSignalTable(){
+  const keywords=[
+    {kw:'referral|old coder',label:'Referral / old coder'},
+    {kw:'walk.in|walk in',label:'Walk-in'},
+    {kw:'already learn|already learnt',label:'Already knows coding'},
+    {kw:'trial|CEC',label:'Wants CEC trial'},
+    {kw:'summer',label:'Summer interest'},
+    {kw:'game creation|game design',label:'Game creation interest'},
+    {kw:'AI|ai bootcamp',label:'AI interest'},
+    {kw:'price concern|price pl',label:'Price concern'},
+    {kw:'schedule tight|exam|can.t fix',label:'Schedule conflict'},
+    {kw:'discuss.*husband|discuss.*wife',label:'Needs to discuss first'},
+  ];
+  const rows=keywords.map(({kw,label})=>{
+    const re=new RegExp(kw,'i');
+    const leads=DB.filter(l=>re.test((l.notes||'')+' '+(l.source||'')));
+    const enrolled=leads.filter(l=>l.status==='Enroll').length;
+    const pct=leads.length?Math.round(enrolled/leads.length*100):0;
+    const col=pct>=30?'#1D9E75':pct>=15?'#EF9F27':'#E24B4A';
+    return{label,n:leads.length,enrolled,pct,col};
+  }).filter(r=>r.n>0).sort((a,b)=>b.pct-a.pct);
+
+  document.getElementById('signal-tbody').innerHTML=rows.map(r=>`
+    <tr>
+      <td style="font-weight:500">${r.label}</td>
+      <td style="color:var(--t2)">${r.n}</td>
+      <td style="color:var(--green);font-weight:500">${r.enrolled}</td>
+      <td><span style="color:${r.col};font-weight:500">${r.pct}%</span></td>
+      <td><div class="meter"><div class="meter-bar"><div class="meter-fill" style="width:${Math.min(100,r.pct*2)}%;background:${r.col}"></div></div><span style="font-size:11px;color:var(--t3);min-width:28px">${r.pct}%</span></div></td>
+    </tr>`).join('');
+}
+
+async function runWhatWorksAI(){
+  const btn=document.getElementById('ww-btn'),box=document.getElementById('ww-result'),content=document.getElementById('ww-content');
+  btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Analyzing…';
+  box.style.display='block';content.innerHTML='<span class="typing-cursor"></span>';
+  const srcs={},camps={},srcE={},campE={};
+  DB.forEach(l=>{
+    if(l.source){srcs[l.source]=(srcs[l.source]||0)+1;if(l.status==='Enroll')srcE[l.source]=(srcE[l.source]||0)+1;}
+    if(l.campus){camps[l.campus]=(camps[l.campus]||0)+1;if(l.status==='Enroll')campE[l.campus]=(campE[l.campus]||0)+1;}
+  });
+  const srcConv=Object.entries(srcs).map(([k,c])=>({k,c,e:srcE[k]||0,pct:Math.round((srcE[k]||0)/c*100)})).sort((a,b)=>b.pct-a.pct);
+  const campConv=Object.entries(camps).map(([k,c])=>({k,c,e:campE[k]||0,pct:Math.round((campE[k]||0)/c*100)})).sort((a,b)=>b.pct-a.pct);
+  const data=`CIY CRM STATS (${DB.length} leads, ${DB.filter(l=>l.status==='Enroll').length} enrolled):
+Source conversion: ${srcConv.slice(0,5).map(s=>`${s.k} ${s.pct}% (${s.e}/${s.c})`).join(', ')}
+Campus conversion: ${campConv.slice(0,5).map(s=>`${s.k} ${s.pct}% (${s.e}/${s.c})`).join(', ')}`;
+  const prompt=`You are a senior marketing analyst for CIY Club, a kids coding school in Myanmar.\n\n${data}\n\nWrite a direct CONVERSION ANALYSIS: 1) Top thing that works, 2) 3 winning patterns, 3) Biggest leak, 4) 3 actions this week, 5) One message change. Under 350 words. No fluff.`;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:700,messages:[{role:'user',content:prompt}]})});
+    const d=await r.json();
+    content.textContent=d.content?.find(b=>b.type==='text')?.text||'No response.';
+  } catch(e){content.textContent='Error: '+e.message;}
+  btn.disabled=false;btn.innerHTML='<i class="ti ti-sparkles"></i>Analyze patterns';
+}
+
+// ════════════ TAB 3 ════════════
+const SEG_DEFS=[
+  {icon:'ti-trending-up',name:'The aspirational parent',filter:l=>/(AI for the future|future skill|beneficial|career|prepare)/i.test(l.notes||''),phrases:['"Want something beneficial"','"AI for the future"','"Future-ready skill"'],hook:'Give them a skill that lasts a lifetime.',col:'var(--accent)'},
+  {icon:'ti-device-mobile',name:'The screen-time parent',filter:l=>/(phone too much|watches.*phone|watches.*youtube|screen time)/i.test(l.notes||''),phrases:['"Kid watches phone too much"','"Need something productive"'],hook:"They're already staring at a screen. Let's make it count.",col:'var(--blue)'},
+  {icon:'ti-sun',name:'The summer seeker',filter:l=>/summer/i.test(l.notes||''),phrases:['"Only want summer"','"School holiday activity"'],hook:'6 weeks. 1 skill. Your child builds their first game.',col:'#854F0B'},
+  {icon:'ti-coins',name:'The price-cautious parent',filter:l=>/(price concern|too expensive|installment)/i.test(l.notes||''),phrases:['"Price concern"','"Is there installment?"'],hook:'One class = one skill they keep forever.',col:'var(--red)'},
+  {icon:'ti-device-gamepad-2',name:'The game-creation kid',filter:l=>/(game creation|game design|interested in game)/i.test(l.notes||''),phrases:['"Interested in game creation"','"Wants to make games"'],hook:'They love playing games. Now let them build one.',col:'var(--green)'},
+  {icon:'ti-users',name:'The referred parent',filter:l=>/(referral|old coder|from coder)/i.test(l.notes||''),phrases:['"Referred by old coder"','"Friend\'s kid is here"'],hook:"Their friend's child already codes. Now it's their turn.",col:'var(--accent)'},
+];
+
+function buildSegments(){
+  const grid=document.getElementById('seg-grid');
+  grid.innerHTML=SEG_DEFS.map(seg=>{
+    const leads=DB.filter(seg.filter);
+    const enrolled=leads.filter(l=>l.status==='Enroll').length;
+    const pct=leads.length?Math.round(enrolled/leads.length*100):0;
+    const share=DB.length?Math.round(leads.length/DB.length*100):0;
+    return`<div class="seg-card">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+        <span style="width:32px;height:32px;background:var(--surface2);border-radius:8px;display:flex;align-items:center;justify-content:center"><i class="ti ${seg.icon}" style="font-size:16px;color:${seg.col}" aria-hidden="true"></i></span>
+        <div><div class="seg-name">${seg.name}</div><div class="seg-meta">${leads.length} leads · ${share}% of total · ${pct}% enrolled</div></div>
+      </div>
+      <div class="seg-phrases">${seg.phrases.map(p=>`<div class="seg-phrase">${p}</div>`).join('')}</div>
+      <div class="seg-hook">${seg.hook}</div>
+    </div>`;
+  }).join('');
+}
+
+async function runSegmentMsg(){
+  const seg=document.getElementById('seg-select').value;
+  const channel=document.getElementById('seg-channel').value;
+  const btn=document.getElementById('seg-btn'),box=document.getElementById('seg-result'),content=document.getElementById('seg-content');
+  btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Writing…';
+  box.style.display='block';content.innerHTML='<span class="typing-cursor"></span>';
+  document.getElementById('seg-tag').textContent=channel.toUpperCase()+' · '+seg.toUpperCase();
+  const segDesc={
+    aspirational:"aspirational parent in Myanmar who wants their child to be future-ready",
+    screen:"parent worried their child watches phone/YouTube/TikTok too much",
+    summer:"parent looking for a summer holiday activity for their child",
+    price:"price-cautious parent who needs to feel the value before committing",
+    technical:"parent whose child already loves gaming and wants to create games or learn AI",
+    referral:"parent who was referred by a friend — they already have trust, just need the final nudge"
+  };
+  const chanDesc={facebook:"Facebook post/ad",viber:"Viber broadcast (under 80 words)",story:"Instagram Story (short punchy caption)",dm:"First DM reply when a parent messages asking about CIY",whatsapp:"WhatsApp broadcast"};
+  const phrases=extractPhrases().slice(0,6).map(p=>p.label);
+  const prompt=`You are a copywriter for CIY Club, a kids coding school in Myanmar.\n\nREAL PARENT PHRASES: ${phrases.map(p=>`"${p}"`).join(', ')}\n\nWrite a ${chanDesc[channel]} for: ${segDesc[seg]}. Brand tone: warm, empowering, human — like a trusted friend. Include: strong opening, emotional hook, specific proof point, clear CTA. Ready to send as-is.`;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,messages:[{role:'user',content:prompt}]})});
+    const d=await r.json();
+    content.textContent=d.content?.find(b=>b.type==='text')?.text||'No response.';
+  } catch(e){content.textContent='Error: '+e.message;}
+  btn.disabled=false;btn.innerHTML='<i class="ti ti-sparkles"></i>Write message';
+}
+
+// ════════════ TAB 4 ════════════
+function buildSnapshot(){
+  const months=['Jan','Feb','Mar','Apr','May'];
+  const mc={},cc={},sc={},se={};
+  DB.forEach(l=>{
+    if(l.month)mc[l.month]=(mc[l.month]||0)+1;
+    if(l.campus)cc[l.campus]=(cc[l.campus]||0)+1;
+    if(l.source){sc[l.source]=(sc[l.source]||0)+1;if(l.status==='Enroll')se[l.source]=(se[l.source]||0)+1;}
+  });
+  const maxM=Math.max(...months.map(m=>mc[m]||0),1);
+  document.getElementById('snap-month').innerHTML=months.map(m=>`<div class="bar-row"><div class="bar-lbl">${m}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.round((mc[m]||0)/maxM*100)}%;background:#534AB7"><span class="bar-val">${mc[m]||0}</span></div></div></div>`).join('');
+  const campS=Object.entries(cc).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const maxC=campS[0]?.[1]||1;
+  document.getElementById('snap-campus').innerHTML=campS.map(([k,v])=>`<div class="bar-row"><div class="bar-lbl">${k}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/maxC*100)}%;background:#185FA5"><span class="bar-val">${v}</span></div></div></div>`).join('');
+  const srcS=Object.entries(sc).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const maxS=srcS[0]?.[1]||1;
+  document.getElementById('snap-source').innerHTML=srcS.map(([k,v])=>`<div class="bar-row"><div class="bar-lbl">${k}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/maxS*100)}%;background:#0F6E56"><span class="bar-val">${se[k]||0}</span></div></div><div class="bar-count">${v} total</div></div>`).join('');
+}
+
+async function runReport(){
+  const month=document.getElementById('rpt-month').value;
+  const type=document.getElementById('rpt-type').value;
+  const btn=document.getElementById('rpt-btn'),box=document.getElementById('rpt-box'),content=document.getElementById('rpt-content');
+  btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Generating…';
+  box.style.display='block';content.innerHTML='<span class="typing-cursor"></span>';
+  document.getElementById('rpt-time').textContent=new Date().toLocaleString();
+  const leads=month==='all'?DB:DB.filter(l=>l.month===month);
+  const enrolled=leads.filter(l=>l.status==='Enroll').length;
+  const price=leads.filter(l=>/(price concern)/i.test(l.notes||'')).length;
+  const summer=leads.filter(l=>/summer/i.test(l.notes||'')).length;
+  const srcs={};leads.forEach(l=>{if(l.source)srcs[l.source]=(srcs[l.source]||0)+1;});
+  const topPhrases=extractPhrases().slice(0,10).map(p=>`"${p.label}"(${p.count}x)`).join(', ');
+  const sampleNotes=leads.filter(l=>l.notes).slice(0,10).map(l=>(l.notes||'').substring(0,90));
+  const data=`CIY CRM — ${month==='all'?'Jan–May 2026':month+' 2026'} (${leads.length} leads, ${enrolled} enrolled ${leads.length?Math.round(enrolled/leads.length*100):0}%)\nPrice objections: ${price} | Summer interest: ${summer}\nSources: ${Object.entries(srcs).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>`${k}(${v})`).join(', ')}\nTop phrases: ${topPhrases}\nSample notes: ${sampleNotes.join(' | ')}`;
+  const typePrompts={
+    full:'Write a FULL WEEKLY MARKETING BRIEF: Executive Summary, What\'s Working, Top Parent Themes, Key Objections, 3 Priority Actions, One Message Recommendation.',
+    trends:'Write a TREND ANALYSIS: what\'s growing, declining, seasonal patterns, what to expect next month.',
+    objections:'Write an OBJECTION REPORT: each objection, frequency, why parents say it, exact response script.',
+    opportunities:'Write an OPPORTUNITIES BRIEF: 5 specific growth opportunities in the data and how to act.',
+    messaging:'Write MESSAGING RECOMMENDATIONS: copy and hooks to use, what to stop saying, 3 ready-to-use headlines.'
+  };
+  const rptLabels={full:'WEEKLY BRIEF',trends:'TREND ANALYSIS',objections:'OBJECTION REPORT',opportunities:'OPPORTUNITIES',messaging:'MESSAGING GUIDE'};
+  document.getElementById('rpt-label').textContent=rptLabels[type];
+  const prompt=`You are a senior marketing strategist for CIY Club, a kids coding school in Myanmar.\n\n${data}\n\n${typePrompts[type]}\n\nFor a marketing manager team meeting. Use actual parent phrases from the data. Under 450 words.`;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:900,messages:[{role:'user',content:prompt}]})});
+    const d=await r.json();
+    content.textContent=d.content?.find(b=>b.type==='text')?.text||'No response.';
+  } catch(e){content.textContent='Error: '+e.message;}
+  btn.disabled=false;btn.innerHTML='<i class="ti ti-sparkles"></i>Generate report';
+}
+
+// ════════════ LEADS PAGE ════════════
+function buildCampusFilter(){
+  const campuses=[...new Set(DB.map(l=>l.campus).filter(Boolean))].sort();
+  const sel=document.getElementById('lead-filter-campus');
+  sel.innerHTML='<option value="">All campuses</option>'+campuses.map(c=>`<option>${c}</option>`).join('');
+}
+
+function filteredLeads(){
+  const q=(document.getElementById('lead-search')?.value||'').toLowerCase();
+  const status=document.getElementById('lead-filter-status')?.value||'';
+  const month=document.getElementById('lead-filter-month')?.value||'';
+  const campus=document.getElementById('lead-filter-campus')?.value||'';
+  return DB.filter(l=>{
+    if(status&&l.status!==status)return false;
+    if(month&&l.month!==month)return false;
+    if(campus&&l.campus!==campus)return false;
+    if(q){
+      const hay=(l.contactName||'')+(l.notes||'')+(l.campus||'')+(l.source||'')+(l.saleOwner||'');
+      if(!hay.toLowerCase().includes(q))return false;
+    }
+    return true;
+  });
+}
+
+function renderLeads(){
+  const leads=filteredLeads();
+  const totalPages=Math.max(1,Math.ceil(leads.length/PER_PAGE));
+  if(leadsPage>totalPages)leadsPage=totalPages;
+  const slice=leads.slice((leadsPage-1)*PER_PAGE,leadsPage*PER_PAGE);
+  const tbody=document.getElementById('leads-tbody');
+  if(!slice.length){
+    tbody.innerHTML=`<tr><td colspan="10"><div class="empty-state"><i class="ti ti-inbox" aria-hidden="true"></i>No leads found</div></td></tr>`;
+  } else {
+    tbody.innerHTML=slice.map((l,i)=>{
+      const statusBadge={
+        'Enroll':'badge-green','Active':'badge-accent',
+        "Can't Contact":'badge-red','Underage':'badge-amber'
+      }[l.status]||'badge-gray';
+      return`<tr>
+        <td style="color:var(--t3);font-size:11px">${(leadsPage-1)*PER_PAGE+i+1}</td>
+        <td class="td-name">${l.contactName||'—'}</td>
+        <td><span class="badge ${statusBadge}">${l.status||'—'}</span></td>
+        <td>${l.month||'—'}</td>
+        <td>${l.source||'—'}</td>
+        <td>${l.campus||'—'}</td>
+        <td>${l.saleOwner||'—'}</td>
+        <td>${l.age||'—'}</td>
+        <td class="td-notes" title="${(l.notes||'').replace(/"/g,'&quot;')}">${l.notes||'—'}</td>
+        <td>
+          <div class="td-action">
+            <button class="btn btn-ghost btn-sm" onclick="openViewModal('${l.id}')" title="View"><i class="ti ti-eye" aria-label="View lead"></i></button>
+            <button class="btn btn-ghost btn-sm" onclick="openEditModal('${l.id}')" title="Edit"><i class="ti ti-edit" aria-label="Edit lead"></i></button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  const pg=document.getElementById('leads-pagination');
+  pg.innerHTML=`
+    <button class="btn btn-ghost btn-sm" onclick="setPage(${leadsPage-1})" ${leadsPage<=1?'disabled':''} ><i class="ti ti-chevron-left"></i></button>
+    <button class="btn btn-ghost btn-sm" onclick="setPage(${leadsPage+1})" ${leadsPage>=totalPages?'disabled':''} ><i class="ti ti-chevron-right"></i></button>
+    <span class="page-count" style="font-size:12px;color:var(--t2)">Page ${leadsPage} of ${totalPages} · ${leads.length} leads</span>`;
+}
+
+function setPage(p){leadsPage=p;renderLeads();}
+
+// ── ADD / EDIT MODAL ──
+function openAddModal(){
+  editingId=null;
+  document.getElementById('modal-title').textContent='Add lead';
+  document.getElementById('modal-save-btn').innerHTML='<i class="ti ti-check"></i>Save lead';
+  clearForm();
+  document.getElementById('modal-overlay').classList.remove('hidden');
+}
+
+function openEditModal(id){
+  const l=DB.find(x=>x.id===id);
+  if(!l)return;
+  editingId=id;
+  document.getElementById('modal-title').textContent='Edit lead';
+  document.getElementById('modal-save-btn').innerHTML='<i class="ti ti-check"></i>Save changes';
+  document.getElementById('f-name').value=l.contactName||'';
+  document.getElementById('f-phone').value=l.phone||'';
+  document.getElementById('f-month').value=l.month||'';
+  document.getElementById('f-age').value=l.age||'';
+  document.getElementById('f-status').value=l.status||'Active';
+  document.getElementById('f-source').value=l.source||'';
+  document.getElementById('f-campus').value=l.campus||'';
+  document.getElementById('f-addedby').value=l.addedBy||'';
+  document.getElementById('f-saleowner').value=l.saleOwner||'';
+  document.getElementById('f-potential').value=l.potential||'';
+  document.getElementById('f-notes').value=l.notes||'';
+  document.getElementById('f-fu1').value=l.followUp1||'';
+  document.getElementById('f-fu2').value=l.followUp2||'';
+  document.getElementById('view-overlay').classList.add('hidden');
+  document.getElementById('modal-overlay').classList.remove('hidden');
+}
+
+function clearForm(){
+  ['f-name','f-phone','f-age','f-addedby','f-saleowner','f-notes','f-fu1','f-fu2'].forEach(id=>document.getElementById(id).value='');
+  ['f-month','f-source','f-campus','f-potential'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-status').value='Active';
+}
+
+function closeModal(e){if(e.target===document.getElementById('modal-overlay'))closeModalDirect();}
+function closeModalDirect(){document.getElementById('modal-overlay').classList.add('hidden');}
+
+async function saveLead(){
+  const name=document.getElementById('f-name').value.trim();
+  if(!name){toast('Contact name is required','warn');return;}
+  const now=new Date();
+  const lead={
+    id: editingId || `LEAD-${now.getTime()}`,
+    date: editingId ? (DB.find(x=>x.id===editingId)?.date||now.toLocaleDateString('en-GB')) : now.toLocaleDateString('en-GB'),
+    contactName:name,
+    phone:document.getElementById('f-phone').value.trim(),
+    month:document.getElementById('f-month').value,
+    age:document.getElementById('f-age').value,
+    status:document.getElementById('f-status').value,
+    source:document.getElementById('f-source').value,
+    campus:document.getElementById('f-campus').value,
+    addedBy:document.getElementById('f-addedby').value.trim(),
+    saleOwner:document.getElementById('f-saleowner').value.trim(),
+    potential:document.getElementById('f-potential').value,
+    notes:document.getElementById('f-notes').value.trim(),
+    followUp1:document.getElementById('f-fu1').value.trim(),
+    followUp2:document.getElementById('f-fu2').value.trim(),
+  };
+  if(editingId){
+    const idx=DB.findIndex(x=>x.id===editingId);
+    if(idx>-1)DB[idx]=lead;
+    toast('Lead updated');
+  } else {
+    DB.unshift(lead);
+    toast('Lead added');
+  }
+  await dbSave();
+  closeModalDirect();
+  renderLeads();
+  buildCampusFilter();
+  buildVoiceOfParent();
+  buildWhatWorking();
+  buildSegments();
+  buildSnapshot();
+  document.getElementById('status-txt').textContent=DB.length+' leads';
+}
+
+// ── VIEW MODAL ──
+function openViewModal(id){
+  const l=DB.find(x=>x.id===id);
+  if(!l)return;
+  viewingId=id;
+  document.getElementById('view-title').textContent=l.contactName||'Lead';
+  const statusBadge={'Enroll':'badge-green','Active':'badge-accent',"Can't Contact":'badge-red','Underage':'badge-amber'}[l.status]||'badge-gray';
+  document.getElementById('view-body').innerHTML=`
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
+      <div style="width:44px;height:44px;border-radius:50%;background:var(--accent-bg);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:14px;color:var(--accent-text);flex-shrink:0">${(l.contactName||'?').charAt(0).toUpperCase()}</div>
+      <div>
+        <div style="font-size:15px;font-weight:500">${l.contactName}</div>
+        <div style="display:flex;align-items:center;gap:7px;margin-top:4px">
+          <span class="badge ${statusBadge}">${l.status}</span>
+          ${l.potential?`<span class="badge badge-gray">Potential ${l.potential}</span>`:''}
+          <span style="font-size:12px;color:var(--t3)">${l.date||''}</span>
+        </div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+      ${row('Phone',l.phone)} ${row('Age',l.age?l.age+' yrs':'')} ${row('Month',l.month)} ${row('Source',l.source)} ${row('Campus',l.campus)} ${row('Sale owner',l.saleOwner)} ${row('Added by',l.addedBy)}
+    </div>
+    ${l.notes?`<div style="margin-bottom:12px"><div class="card-title" style="margin-bottom:6px">Notes</div><div style="background:var(--surface2);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.7;color:var(--text)">${l.notes}</div></div>`:''}
+    ${l.followUp1?`<div style="margin-bottom:8px"><div class="card-title" style="margin-bottom:5px">Follow-up 1</div><div style="font-size:13px;color:var(--t2)">${l.followUp1}</div></div>`:''}
+    ${l.followUp2?`<div><div class="card-title" style="margin-bottom:5px">Follow-up 2</div><div style="font-size:13px;color:var(--t2)">${l.followUp2}</div></div>`:''}`;
+  document.getElementById('view-edit-btn').onclick=()=>openEditModal(id);
+  document.getElementById('view-delete-btn').onclick=()=>deleteLead(id);
+  document.getElementById('view-overlay').classList.remove('hidden');
+}
+
+function row(label,val){
+  if(!val)return'';
+  return`<div style="background:var(--surface2);border-radius:8px;padding:8px 10px"><div style="font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--t3);margin-bottom:2px">${label}</div><div style="font-size:13px;color:var(--text)">${val}</div></div>`;
+}
+
+function closeViewModal(e){if(e.target===document.getElementById('view-overlay'))closeViewDirect();}
+function closeViewDirect(){document.getElementById('view-overlay').classList.add('hidden');}
+
+async function deleteLead(id){
+  if(!confirm('Delete this lead? This cannot be undone.'))return;
+  DB=DB.filter(x=>x.id!==id);
+  await dbSave();
+  closeViewDirect();
+  renderLeads();
+  buildVoiceOfParent();
+  buildWhatWorking();
+  buildSegments();
+  buildSnapshot();
+  document.getElementById('status-txt').textContent=DB.length+' leads';
+  toast('Lead deleted');
+}
+
+// ── HELPERS ──
+function copyBox(id){
+  const txt=document.getElementById(id)?.textContent||'';
+  navigator.clipboard.writeText(txt).then(()=>toast('Copied to clipboard'));
+}
+
+function toast(msg,type='ok'){
+  const w=document.getElementById('toast-wrap');
+  const t=document.createElement('div');
+  t.className='toast '+(type==='ok'?'ok':'');
+  t.innerHTML=`<i class="ti ${type==='ok'?'ti-check':'ti-alert-circle'}" style="font-size:14px" aria-hidden="true"></i>${msg}`;
+  w.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),300);},2400);
+}
+
+// ════════════ SEED DATA ════════════
+function seed(){return[{id:'Jan26-001',date:'2/1/2026',month:'Jan',contactName:'Hsu Mon',phone:'9792924600',age:'13',addedBy:'Gugue',saleOwner:'Kay Kay',source:'Page Messenger',campus:'NPW',status:'Enroll',potential:'',notes:'Kaung Mon Thet(13 yrs)/IS/already learn coding basic/kid wanna learn python/ask about level test,fees,curriculum',followUp1:'Level test (Jan15) will join Jan 23',followUp2:''},{id:'Jan26-002',date:'2/1/2026',month:'Jan',contactName:'Aye Sabal',phone:'9258526289',age:'',addedBy:'Gugue',saleOwner:'Shweyee',source:'Page Messenger',campus:'',status:"Can't Contact",potential:'',notes:"Doesn't pick up/called 2times",followUp1:'',followUp2:''},{id:'Jan26-003',date:'2/1/2026',month:'Jan',contactName:'Dm Nweni Aung',phone:'92045920',age:'7',addedBy:'Gugue',saleOwner:'Shweyee',source:'Page Messenger',campus:'YGN-TC 1',status:'Active',potential:'B',notes:'Kings/interests our curriculum/schedule tight/will fix schedules and call back',followUp1:'Tight schedule/will give time at summer',followUp2:''},{id:'Jan26-004',date:'3/1/2026',month:'Jan',contactName:'Dm Armee lay',phone:'9402521175',age:'9',addedBy:'Sai Main',saleOwner:'',source:'Page Messenger',campus:'YGN-TC 1',status:'Active',potential:'A',notes:'9 year/Phyo Myat Aung 13 year/New to coding/referral from old coder/want to the same class',followUp1:'Will enroll next week',followUp2:''},{id:'Jan26-005',date:'3/1/2026',month:'Jan',contactName:'Zin Mee Mee Htun',phone:'9779909780',age:'14',addedBy:'Kay Kay',saleOwner:'Kay Kay',source:'Walk-In',campus:'MLM',status:'Enroll',potential:'',notes:'Zin Mee Mee Htun(14yrs)/Brown private sch/new coding/try CEC first(Jan 7) and will enroll that day',followUp1:'',followUp2:''},{id:'Jan26-006',date:'3/1/2026',month:'Jan',contactName:'Phyo Yu Yu Kyaw',phone:'9962354434',age:'7',addedBy:'Sai Main',saleOwner:'',source:'Page Messenger',campus:'MDY',status:'Enroll',potential:'',notes:'LA Woon/7 year/IS School/New to coding/mon interest/will join Trial first',followUp1:'Will join and enroll this sat',followUp2:''},{id:'Jan26-007',date:'3/1/2026',month:'Jan',contactName:'Nang Mee',phone:'09-5210187',age:'7',addedBy:'Shweyee',saleOwner:'Shweyee',source:'Walk-In',campus:'TGI',status:'Active',potential:'A',notes:'Kaung Khant Lwin/6 and half/Brainworks/walk in/underage but requests to join CEC first',followUp1:'CEC this Sat or Sun',followUp2:''},{id:'Jan26-008',date:'4/1/2026',month:'Jan',contactName:'Zin Wai',phone:'9444015908',age:'',addedBy:'Sai Main',saleOwner:'Sai Main',source:'Page Messenger',campus:'YGN-TC 1',status:'Enroll',potential:'',notes:'That Htet/12 year/private school/already learn coding/scratch/python/parent want to level test first',followUp1:'Level test done/will enroll this sat',followUp2:''},{id:'Jan26-009',date:'6/1/2026',month:'Jan',contactName:'Aoo Thar',phone:'9407305599',age:'13',addedBy:'Khaing War',saleOwner:'Kay Kay',source:'Page Messenger',campus:'YGN-ND',status:'Active',potential:'C',notes:'Eaint Oo Thar(13yrs)/Gov sch/new coding/ask about fee,curriculum,timetable/discuss with kid',followUp1:'',followUp2:''},{id:'Jan26-011',date:'6/1/2026',month:'Jan',contactName:'Pyae Wa Thukha',phone:'9429114320',age:'7',addedBy:'Yamin',saleOwner:'Yamin',source:'Incoming Calls',campus:'YGN-TC 1',status:'Active',potential:'B',notes:'7 years/private school/no basic/interested in robotics/only want to join in summer',followUp1:'',followUp2:''},{id:'Jan26-013',date:'6/1/2026',month:'Jan',contactName:'Nangkham Mai',phone:'9775477329',age:'10',addedBy:'Yammie',saleOwner:'Shweyee',source:'Page Messenger',campus:'Online',status:'Active',potential:'A',notes:'Old coder at CIY/ask about AI course/already explained about AI curriculum',followUp1:'',followUp2:''},{id:'Jan26-022',date:'6/1/2026',month:'Jan',contactName:'Phyo Min Htut',phone:'9250789984',age:'13',addedBy:'Yammie',saleOwner:'Yammie',source:'Page Messenger',campus:'YGN-SMK',status:'Enroll',potential:'',notes:'Phyo Thuta/13yrs/ILBC/already joined WRO/wanna know what else can get from CIY/will join lvl test',followUp1:'will enroll at TC Campus/Thurs 4pm class',followUp2:''},{id:'Jan26-027',date:'6/1/2026',month:'Jan',contactName:'Ahnt Bhone San',phone:'9785004005',age:'9',addedBy:'Yamin',saleOwner:'Yamin',source:'Incoming Calls',campus:'NPW',status:'Active',potential:'A',notes:'9.5 years/familiar with laptop/want to visit to campus',followUp1:'',followUp2:''},{id:'Jan26-036',date:'7/1/2026',month:'Jan',contactName:'Kaung Khant Ko',phone:'9787676763',age:'12',addedBy:'Kay Kay',saleOwner:'Kay Kay',source:'Walk-In',campus:'MLM',status:'Enroll',potential:'',notes:'Kaung Khant Ko(12yrs)/hinthar private sch/kid interests in python/wanna try CEC first',followUp1:'will enroll after CEC',followUp2:''},{id:'Jan26-037',date:'7/1/2026',month:'Jan',contactName:'Zarni Hlaing',phone:'95231116',age:'10',addedBy:'Yamin',saleOwner:'Yamin',source:'Incoming Calls',campus:'MDY',status:'Enroll',potential:'',notes:'10 years/KVIS/have to start from basic',followUp1:'will enroll on Sunday',followUp2:''},{id:'Jan26-066',date:'8/1/2026',month:'Jan',contactName:'Naing Myo',phone:'9424145792',age:'',addedBy:'Gugue',saleOwner:'Sai Main',source:'Page Messenger',campus:'YGN-SMK',status:'Enroll',potential:'',notes:'Mg Lin Thant Lu Lin/13 year/Already learn coding in school/he want to fix class time first',followUp1:'will enroll today',followUp2:''},{id:'Jan26-069',date:'8/1/2026',month:'Jan',contactName:'Hnin Aung',phone:'9400385143',age:'',addedBy:'Gugue',saleOwner:'Sai Main',source:'Page Messenger',campus:'MDY',status:'Active',potential:'B',notes:'Shine Khant Min/11 year/Future private school/kid interest in game creation/parent want to fix class time',followUp1:'',followUp2:''},{id:'Jan26-085',date:'9/1/2026',month:'Jan',contactName:'Thin Thin Myat',phone:'9968839299',age:'',addedBy:'Gugue',saleOwner:'Sai Main',source:'Page Messenger',campus:'YGN-TC 1',status:'Active',potential:'B',notes:'13 year/EMPS/already learn coding in school/discuss her husband',followUp1:'will join on February',followUp2:''},{id:'Jan26-108',date:'10/1/2026',month:'Jan',contactName:'Swe Oo',phone:'95320548',age:'9',addedBy:'Khaing War',saleOwner:'Shweyee',source:'Page Messenger',campus:'YGN-TC 1',status:'Enroll',potential:'',notes:'Chan Myae/ILBC/want to join summer foundation/schedule tight/parents interest a lot',followUp1:'Enrolled',followUp2:''},{id:'Jan26-110',date:'10/1/2026',month:'Jan',contactName:'Ngyin',phone:'95124199',age:'9',addedBy:'Yammie',saleOwner:'Yammie',source:'Incoming Calls',campus:'TGG',status:'Enroll',potential:'',notes:'Mg Mg/9yrs/Kings/tomorrow lvl test/will join next week',followUp1:'',followUp2:''},{id:'Jan26-118',date:'11/1/2026',month:'Jan',contactName:'Nang Moe Moe Aye',phone:'09-788608066',age:'7',addedBy:'Shweyee',saleOwner:'Shweyee',source:'Incoming Calls',campus:'TGI',status:'Enroll',potential:'',notes:'7yrs and 12yrs/KINGS/parent problem aware/will enroll this Sunday',followUp1:'',followUp2:''},{id:'Jan26-127',date:'13/1/2026',month:'Jan',contactName:'Phyo',phone:'9953877770',age:'',addedBy:'Sai Main',saleOwner:'Sai Main',source:'Outgoing Calls',campus:'YGN-TC 1',status:'Enroll',potential:'',notes:'Nora@Cho Me Lin/8 year/IIP school/New to coding/already chose time and will join this Saturday',followUp1:'will enroll this sat',followUp2:''},{id:'Jan26-131',date:'13/1/2026',month:'Jan',contactName:'Phyu Phyu Win Maung',phone:'9440311133',age:'',addedBy:'Yammie',saleOwner:'Sai Main',source:'Page Messenger',campus:'MDY',status:'Enroll',potential:'',notes:'old coder/want to know her kid level/want to join online',followUp1:'Enroll Done',followUp2:''},{id:'Jan26-147',date:'14/1/2026',month:'Jan',contactName:'Kyaw Swa Hein',phone:'95202999',age:'11',addedBy:'Khaing War',saleOwner:'Sai Main',source:'Page Messenger',campus:'TGG',status:'Enroll',potential:'',notes:'10/12/14.5 year/ILBC/Already learn scratch in school/Enroll done for 3',followUp1:'',followUp2:''},{id:'Jan26-172',date:'16/1/2026',month:'Jan',contactName:'Thuta Aung',phone:'9750066073',age:'13',addedBy:'Yamin',saleOwner:'Yamin',source:'Incoming Calls',campus:'Online',status:'Enroll',potential:'',notes:'13 years/ALBA/already learnt web design in summer/choose between TC and online',followUp1:'enrolled',followUp2:''},{id:'Feb26-023',date:'3/2/2026',month:'Feb',contactName:'Zin Thu',phone:'09400505732',age:'13',addedBy:'Sai Main',saleOwner:'',source:'Page Messenger',campus:'Online',status:'Enroll',potential:'',notes:'Hein Htet San/13year/New to coding/want to fix class time',followUp1:'',followUp2:''},{id:'Feb26-056',date:'6/2/2026',month:'Feb',contactName:'Tow Tow',phone:'9448041936',age:'',addedBy:'Gugue',saleOwner:'Yair Yint',source:'Page Messenger',campus:'TGG',status:'Enroll',potential:'',notes:'kid info sent viber/enroll done',followUp1:'',followUp2:''},{id:'Feb26-073',date:'7/2/2026',month:'Feb',contactName:'Hein Htet',phone:'09-262115922',age:'13',addedBy:'Shweyee',saleOwner:'Shweyee',source:'Incoming Calls',campus:'TGI',status:'Enroll',potential:'',notes:'already learnt coding foundation/want to test level and start choosing specialization',followUp1:'Enrolled',followUp2:''},{id:'Feb26-095',date:'10/2/2026',month:'Feb',contactName:'Ayenyein Khine',phone:'09-965606880',age:'13',addedBy:'Kay Kay',saleOwner:'',source:'Page Messenger',campus:'YGN-SMK',status:'Active',potential:'A',notes:'13yrs/new coding/kid interests in programming languages/will come to campus',followUp1:'',followUp2:''},{id:'Feb26-121',date:'12/2/2026',month:'Feb',contactName:'Royal Tazin Htoom',phone:'09-420045887',age:'11',addedBy:'Shweyee',saleOwner:'Shweyee',source:'Page Messenger',campus:'YGN-TC 1',status:'Active',potential:'A',notes:'KBTC/logi school 6months/only need to adjust timetable as exam will finish at March last week',followUp1:'',followUp2:''},{id:'Feb26-165',date:'15/2/2026',month:'Feb',contactName:'Khar Yaw parent',phone:'9795601052',age:'',addedBy:'Gugue',saleOwner:'Yair Yint',source:'Page Messenger',campus:'STC',status:'Enroll',potential:'',notes:'Lvl test join/enroll',followUp1:'',followUp2:''},{id:'Feb26-288',date:'22/2/2026',month:'Feb',contactName:'Shinn Thant Nadi Oo',phone:'926362900',age:'12',addedBy:'Kay Kay',saleOwner:'Kay Kay',source:'Walk-In',campus:'MLM',status:'Enroll',potential:'',notes:'Brainworks/ICT at sch/ask about summer program and regular class/they wanna go long term so chose regular',followUp1:'',followUp2:''},{id:'Mar26-036',date:'7/3/2026',month:'Mar',contactName:'Shangthin Mai',phone:'9970700724',age:'12',addedBy:'Kay Kay',saleOwner:'Kay Kay',source:'Page Messenger',campus:'MDY',status:'Enroll',potential:'',notes:'john aung mai(12yrs)/HCIS/referral from MDY coder George/already paid Reg fees',followUp1:'',followUp2:''},{id:'Mar26-091',date:'12/3/2026',month:'Mar',contactName:'Min Han Htun',phone:'9429516399',age:'',addedBy:'Kay Kay',saleOwner:'Kay Kay',source:'Walk-In',campus:'MLM',status:'Enroll',potential:'',notes:'Min Paing Sett@Liam(10.5yrs)/brown private sch/new coding/kid interest in game creation/Registration done',followUp1:'will enroll Sat',followUp2:''},{id:'Mar26-098',date:'12/3/2026',month:'Mar',contactName:'Aye July',phone:'9752628081',age:'9',addedBy:'Kay Kay',saleOwner:'Kay Kay',source:'Page Messenger',campus:'TGG',status:'Enroll',potential:'',notes:'Nyan Layoung(9yrs)/ILBC yr3/ICT at school/kid interests in game creation',followUp1:'',followUp2:''},{id:'Mar26-114',date:'14/3/2026',month:'Mar',contactName:'Kaung Zay Yan',phone:'95120766',age:'',addedBy:'Kay Kay',saleOwner:'Kay Kay',source:'Walk-In',campus:'MLM',status:'Enroll',potential:'',notes:'brain work/already know coding/referral from swan yee htut/kid interest in robotic,coding',followUp1:'',followUp2:''},{id:'Mar26-129',date:'17/3/2026',month:'Mar',contactName:'Tinzar Moe',phone:'9781990254',age:'12',addedBy:'Kay Kay',saleOwner:'Kay Kay',source:'Page Messenger',campus:'YGN-TC 1',status:'Enroll',potential:'',notes:'Bhone Myat Kyaw(12yrs)/SISN/ICT at sch/Referral from Alex/enrolled will join 21 march',followUp1:'',followUp2:''},{id:'Mar26-154',date:'18/3/2026',month:'Mar',contactName:'La Yaung Phyo',phone:'9798465998',age:'9',addedBy:'Yammie',saleOwner:'Yammie',source:'Walk-In',campus:'TGG',status:'Enroll',potential:'',notes:'9yrs/Streamline/parent interest/enrolled',followUp1:'',followUp2:''},{id:'Mar26-192',date:'24/3/2026',month:'Mar',contactName:'Nay Chi',phone:'9795854653',age:'11',addedBy:'Kay Kay',saleOwner:'Kay Kay',source:'Page Messenger',campus:'YGN-TC 1',status:'Enroll',potential:'',notes:'hein htut soe(11yrs)/newschool IS/year 6/ICT at sch',followUp1:'want to join Sat 10 AM',followUp2:''},{id:'Mar26-197',date:'24/3/2026',month:'Mar',contactName:'Yu Yu',phone:'9420011532',age:'11',addedBy:'Kay Kay',saleOwner:'Kay Kay',source:'Page Messenger',campus:'MLM',status:'Enroll',potential:'',notes:'victory IS/ICT at sch/adjust timetable and CEC at Sunday enrolled',followUp1:'',followUp2:''},{id:'Apr26-058',date:'18/4/2026',month:'Apr',contactName:'Hein Sett Paing',phone:'9777733387',age:'13',addedBy:'Kay Kay',saleOwner:'Kay Kay',source:'Incoming Calls',campus:'MLM',status:'Enroll',potential:'',notes:'ICT at sch/wanna try CEC first/will come to campus on Sun CEC confirm',followUp1:'',followUp2:''},{id:'Apr26-077',date:'24/4/2026',month:'Apr',contactName:'Phyo Paing Thu parent',phone:'9256691446',age:'11',addedBy:'Yamin',saleOwner:'Yamin',source:'Walk-In',campus:'MDY',status:'Enroll',potential:'',notes:'11 years/familiar with laptop/interested mom and kid/enrolled',followUp1:'',followUp2:''},{id:'Apr26-082',date:'25/4/2026',month:'Apr',contactName:'Moe Thandar Kyaw',phone:'9778353926',age:'8',addedBy:'Kay Kay',saleOwner:'Kay Kay',source:'Page Messenger',campus:'Online',status:'Enroll',potential:'',notes:'Thwe Lin Yamone(8yrs)/new coding/will enroll on Monday',followUp1:'',followUp2:''},{id:'Apr26-099',date:'26/4/2026',month:'Apr',contactName:'Sai Kham Htut parent',phone:'9790353525',age:'7',addedBy:'Yamin',saleOwner:'Yamin',source:'Incoming Calls',campus:'MDY',status:'Enroll',potential:'',notes:'7 years/interested mom/will join Sat 2:30 and enrolled',followUp1:'',followUp2:''},{id:'May26-004',date:'2/5/2026',month:'May',contactName:'Mon Htay',phone:'9962981300',age:'10',addedBy:'Kay Kay',saleOwner:'Kay Kay',source:'Page Messenger',campus:'PSD',status:'Enroll',potential:'',notes:'Phone Myat Min San(10yrs)/ILBC/new coding/will come launching day and wanna take cec',followUp1:'',followUp2:''},{id:'May26-012',date:'2/5/2026',month:'May',contactName:'Myat Bhone Zaw parent',phone:'95053434',age:'',addedBy:'Nyein Su',saleOwner:'Nyein Su',source:'Walk-In',campus:'YGN-SMK',status:'Enroll',potential:'',notes:'soe zaw htet myat/9 yrs/products aware/problem aware',followUp1:'',followUp2:''},{id:'May26-035',date:'7/5/2026',month:'May',contactName:'Eaint Htoo Wadi parent',phone:'9770005546',age:'14',addedBy:'Kay Kay',saleOwner:'Kay Kay',source:'Walk-In',campus:'MLM',status:'Enroll',potential:'',notes:'14yrs & 11yrs/Hinthar PS/ICT at sch/kids already know scratch/will join next week',followUp1:'',followUp2:''},{id:'May26-044',date:'8/5/2026',month:'May',contactName:'Tin Tin Khine',phone:'9791111226',age:'11',addedBy:'Gugue',saleOwner:'Kay Kay',source:'Page Messenger',campus:'YGN-TC 2',status:'Enroll',potential:'',notes:'Han Nyi Nyi Soe(11yrs)/hinthar sch/ICT at Sch/kid interests in coding',followUp1:'',followUp2:''},{id:'May26-053',date:'9/5/2026',month:'May',contactName:'Aung Kaung Khant',phone:'943190973',age:'12',addedBy:'Yammie',saleOwner:'Yammie',source:'Incoming Calls',campus:'TGG',status:'Active',potential:'A',notes:'12yrs/already learnt coding/mom want more discount price concern/already chose class time/said will enroll next week',followUp1:'',followUp2:''},{id:'May26-061',date:'11/5/2026',month:'May',contactName:'Phyu Thwe',phone:'9974467111',age:'',addedBy:'Sai Main',saleOwner:'Sai Main',source:'Page Messenger',campus:'PSD',status:'Enroll',potential:'',notes:'Tun La Yaung/7 year/New to coding and already choose time and will enroll',followUp1:'',followUp2:''},{id:'May26-094',date:'15/5/2026',month:'May',contactName:'Pann Nwe',phone:'9262643677',age:'',addedBy:'Gugue',saleOwner:'Nyein Su',source:'Page Messenger',campus:'YGN-SMK',status:'Enroll',potential:'',notes:'ei khant thu/11yrs/discuss with her husband/need to join cec first',followUp1:'',followUp2:''},{id:'May26-101',date:'16/5/2026',month:'May',contactName:'Yoon Shwe Bon parent',phone:'9949909780',age:'9',addedBy:'Kay Kay',saleOwner:'Kay Kay',source:'Incoming Calls',campus:'MLM',status:'Enroll',potential:'',notes:'ICT at sch/they like project based learning and will come to campus and enroll',followUp1:'',followUp2:''},{id:'May26-106',date:'17/5/2026',month:'May',contactName:'Thadar May Hnin',phone:'9782954655',age:'8',addedBy:'Kay Kay',saleOwner:'Kay Kay',source:'Walk-In',campus:'MLM',status:'Enroll',potential:'',notes:'7.5yrs/HCIS/kid interested in coding/wanna try cec first and will enroll',followUp1:'',followUp2:''},{id:'May26-144',date:'23/5/2026',month:'May',contactName:'Nan Saw Myaing',phone:'9402524949',age:'11',addedBy:'Yair Yint',saleOwner:'Yair Yint',source:'Page Messenger',campus:'YGN-SMK',status:'Enroll',potential:'',notes:'12 yrs old/Myanmar Polyland Academy/Registered/Next Sat class join',followUp1:'',followUp2:''},{id:'May26-175',date:'27/5/2026',month:'May',contactName:'Aw Thukha Aung parent',phone:'95039648',age:'10',addedBy:'Yair Yint',saleOwner:'Yair Yint',source:'Incoming Calls',campus:'YGN-ND',status:'Enroll',potential:'',notes:'10 yrs old & 7 yrs old/Both new to coding/ND campus',followUp1:'Reg done/will enroll next sat',followUp2:''}];}
+
+dbLoad();
+</script>
+</body>
+</html>
